@@ -1,0 +1,55 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+COPTS = [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+]
+
+cc_library(
+    name = "libnn_headers",
+    hdrs = glob(["inc/**/*.h"], allow_empty = True),
+    includes = ["inc"],
+    visibility = ["//visibility:public"],
+)
+
+# Model parameters and test vectors, compiled from generated C arrays.
+cc_library(
+    name = "models",
+    srcs = glob(["models/*.c"]),
+    copts = COPTS,
+    deps = [":libnn_headers"],
+)
+
+cc_library(
+    name = "nn",
+    srcs = ["src/nn.c"],
+    copts = COPTS,
+    deps = [
+        ":libnn_headers",
+        ":models",
+    ],
+)
+
+cc_binary(
+    name = "libnn",
+    srcs = ["src/main.c"],
+    copts = COPTS,
+    deps = [
+        ":libnn_headers",
+        ":models",
+        ":nn",
+    ],
+)
+
+cc_test(
+    name = "nn_test",
+    size = "small",
+    srcs = ["test/nn_test.c"],
+    copts = COPTS,
+    deps = [
+        ":libnn_headers",
+        ":models",
+        ":nn",
+    ],
+)

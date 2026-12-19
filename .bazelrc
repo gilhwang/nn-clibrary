@@ -1,0 +1,3 @@
+build --compilation_mode=fastbuild
+build:opt --compilation_mode=opt
+build:dbg --compilation_mode=dbg
